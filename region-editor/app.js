@@ -36,10 +36,10 @@ window.addEventListener('scroll',highlight,{passive:true});
 window.addEventListener('load',highlight);
 const base='images/';
 const src='images/';
-const rows=archive.rows,keys=['cat','grass','fabric','wall','wood','perfume'];
-const titles=['人像换头','帐篷换色','配饰替换','挂钟指针','静物替换','商品布景'];
-const names=['戴圆框眼镜的橘猫','草地上的黄色帐篷','保留格纹与金属扣','把时间定在 10 点 10 分','从咖啡杯到青梨','一整颗与半颗无花果'];
-const hints=['毛发与衣领','背景保护','纹理与角度','数字与位置','明暗与投影','失败案例'];
+const rows=archive.rows,keys=['cat','grass','fabric','wall','wood'];
+const titles=['人像换头','帐篷换色','配饰替换','挂钟指针','静物替换'];
+const names=['戴圆框眼镜的橘猫','草地上的黄色帐篷','保留格纹与金属扣','把时间定在 10 点 10 分','从咖啡杯到青梨'];
+const hints=['毛发与衣领','背景保护','纹理与角度','数字与位置','明暗与投影'];
 let index=0, route=1, view=0, row;
 const art=$('art'),slider=$('split');
 function split(){
@@ -90,7 +90,7 @@ all('#route button').forEach((b,i)=>b.onclick=()=>{route=i;if(view===1)view=0;dr
 all('#view button').forEach((b,i)=>b.onclick=()=>{view=i;slider.value=50;draw()});
 $('rawDemo').onclick=()=>jump(1,2,0);
 $('finalDemo').onclick=()=>jump(1,3,0);
-$('problem').onclick=()=>jump(5);
+$('inspect').onclick=()=>jump(0,0,0);
 $('next').onclick=()=>jump((index+1)%keys.length,0,route);
 gallery(keys.map((k,i)=>['thumbs/'+k+'.jpg',titles[i],hints[i]]),select);
 function band(i){

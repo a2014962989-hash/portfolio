@@ -42,8 +42,17 @@ function stamp(s,ms=false){
 }
 const start=()=>hit.range.startMs/1000;
 const end=()=>hit.range.endMs/1000;
+function updateCaption(){
+  const time=movie.currentTime+(original?0:start());
+  const cue=item.captions?.findLast(c=>c[0]<=time);
+  const show=cue?.[1] && $('cc').getAttribute('aria-pressed')==='true';
+  $('caption').hidden=!show;
+  $('caption').textContent=show?cue[1]:'';
+}
+$('cc').onclick=()=>{pressed($('cc'),$('cc').getAttribute('aria-pressed')!=='true');updateCaption()};
 const duration=()=>Number.isFinite(movie.duration)?movie.duration:original?item.duration:end()-start();
 function sync(){
+  updateCaption();
   const t=movie.currentTime||0;
   $('elapsed').textContent=stamp(t);$('total').textContent=stamp(duration());
   $('seek').value=Math.round(1000*t/duration());
@@ -56,10 +65,11 @@ function video(full,at=0,go=false){
   movie.pause();original=full;
   choose('versions',full?0:1);$('problem').hidden=true;
   $('badge').textContent=(full?'原片':'成片')+' · '+(item.lines?'现场原声':'无声画面');
-  $('audio').hidden=!item.lines;
-  movie.poster='stills/'+item.key+(full?0:index)+'.jpg';
+  $('audio').hidden=!item.lines;$('cc').hidden=!item.captions;
+  movie.poster='stills/'+item.key+(full?0:index)+'.jpg?v=2';
   if(full)movie.removeAttribute('poster');
-  movie.src=full?'clips/source-'+item.key+'.mp4':$('save').getAttribute('href');
+  const next=full?'clips/source-'+item.key+'.mp4?v=2':$('save').getAttribute('href');
+  if(movie.getAttribute('src')!==next || movie.error)movie.src=next;
   movie.preload=full?'auto':'metadata';
   movie.currentTime=at;sync();if(go)play()
 }
@@ -68,17 +78,17 @@ function query(i){
   $('region').style.left=100*start()/item.duration+'%';
   $('region').style.width=100*(end()-start())/item.duration+'%';
   $('timecode').textContent=stamp(start(),true)+' – '+stamp(end(),true);
-  $('match').textContent=hit.frame?'画面命中 · '+stamp(hit.frame/1000,true):'命中原话';
-  $('quote').textContent=hit.quote?'“'+hit.quote+'”':'Chinese-CLIP 将描述与视频帧做相似度匹配，再按命中位置截取片段。';
-  $('jump').textContent=hit.frame?'定位到命中画面 →':'定位到原话开头 →';
+  $('match').textContent=hit.frame?'画面命中 · '+stamp(hit.frame/1000,true):(item.key==='interview'?'完整问答':'完整步骤')+' · '+stamp(start(),true);
+  $('quote').textContent=hit.note || 'Chinese-CLIP 将描述与视频帧做相似度匹配，再按命中位置截取片段。';
+  $('jump').textContent=hit.frame?'定位到命中画面 →':'在原片中从头听这段 →';
   $('length').textContent=(end()-start()).toFixed(2)+' s';
-  $('save').href='clips/'+item.key+i+'.mp4';$('save').download=item.title+'-'+hit.q+'.mp4';
+  $('save').href='clips/'+item.key+i+'.mp4?v=2';$('save').download=item.title+'-'+hit.q+'.mp4';
   video(false)
 }
 function change(i){
   item=items[i];$('title').textContent=item.title;
-  $('kind').textContent=item.lines?'字幕检索':'视觉检索';
-  $('strip').style.backgroundImage='url(stills/'+item.key+'-film.jpg)';
+  $('kind').textContent=item.lines?'段落检索':'视觉检索';
+  $('strip').style.backgroundImage='url(stills/'+item.key+'-film.jpg?v=2)';
   $('end').textContent=stamp(item.duration,true);
   $('queries').innerHTML=item.queries.map((s,n)=>`<button class="question"><span>0${n+1}</span>${s}<svg><use href="#forward"/></svg></button>`).join('');
   all('.question').forEach((b,j)=>b.onclick=()=>query(j));query(0)
@@ -89,14 +99,14 @@ movie.onclick=$('play').onclick=$('toggle').onclick=()=>movie.paused?play():movi
 $('seek').oninput=e=>{movie.currentTime=duration()*e.target.value/1000};
 $('audio').onclick=()=>{movie.muted=!movie.muted;$('audio').style.opacity=movie.muted?.45:1;$('audio').ariaLabel=movie.muted?'取消静音':'静音'};
 $('full').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else if($('player').requestFullscreen)$('player').requestFullscreen();else if(movie.webkitEnterFullscreen)movie.webkitEnterFullscreen()};
-all('#versions button').forEach((b,i)=>b.onclick=()=>{if(i===Number(original))video(!i)});
+all('#versions button').forEach((b,i)=>b.onclick=()=>{if(i===Number(original))video(!i,0,!movie.paused)});
 $('playClip').onclick=()=>{if(original)video(false,0,true);else{movie.currentTime=0;play()}};
 $('jump').onclick=()=>video(true,hit.frame?hit.frame/1000:start(),true);
 $('strip').onclick=e=>{
  const box=$('strip').getBoundingClientRect(),t=e.detail?Math.max(0,Math.min(1,(e.clientX-box.left)/box.width))*item.duration:start();
- if(original)movie.currentTime=t;else video(true,t)
+ video(true,t,true)
 };
-gallery(items.map(it=>['stills/'+it.key+'0.jpg',it.kind,stamp(it.duration)+' · '+(it.lines?'原话':'画面')]),change);
+gallery(items.map(it=>['stills/'+it.key+'0.jpg?v=2',it.kind,stamp(it.duration)+' · '+(it.lines?'原声':'画面')]),change);
 const trace=archive.agent.results;
 const names={find_segments:'检索片段',read_context:'核对上下文',get_video_duration:'核算时长',submit_edit_plan:'提交草稿','submit_edit_plan:rejected':'草稿被拒'};
 $('task').innerHTML=trace.map(r=>`<option value="${r.Task}">#${String(r.Task).padStart(2,'0')} · ${r.NoEvidence?'无匹配':r.Selected.length>1?'双段组合':'单段定位'}　${r.prompt.slice(0,13)}…</option>`).join('');

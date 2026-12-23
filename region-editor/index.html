@@ -13,7 +13,7 @@
 <main class="wrap">
 <section id="demo"><div class="intro"><div><h1>一句话改图，<span>只改选中的地方</span></h1><p>拖动分界线对照原图与成图，切换模型方案，看看细节有什么不同。</p></div>
 <div class="row"><span class="tag">Python</span><span class="tag">FastAPI</span><span class="tag">OpenCV</span><span class="tag">Qwen-Image</span></div></div>
-<div class="gallery" id="gallery" style="--count:6"></div>
+<div class="gallery" id="gallery" style="--count:5"></div>
 <div class="board">
 <div class="studio">
 <div id="art" class="art">
@@ -47,25 +47,25 @@
 <div id="source" class="build"><div class="steps" id="steps"></div>
 <div class="code"><div class="codeTitle"><span id="path"></span><button id="copy">复制代码</button></div><pre id="snippet"></pre><p id="note"></p></div></div>
 </section>
-<section id="results"><div class="subhead"><div><div class="label">实测数据</div><h2>改得像，也要守住选区边界</h2></div><p>6 张内置图片各跑两条路线。同组固定随机种子、图块和蒙版，仅在其中一路追加 DeepSeek 的文字建议。</p></div>
+<section id="results"><div class="subhead"><div><div class="label">实测数据</div><h2>改得像，也要守住选区边界</h2></div><p>下列数据按展示的 5 组案例重算。同组固定随机种子、图块和蒙版，仅在其中一路追加 DeepSeek 的文字建议。</p></div>
 <div class="metrics">
-<div class="card metric"><strong>成图圈外完全一致</strong><b>12/12</b><p>逐像素对比标准化原图，保留原尺寸。</p></div>
-<div class="card metric"><strong>指令增强平均增加</strong><b>1.06 <i>秒</i></b><p>含网络与合成时间。整理指令本身平均 1.39 秒。</p></div>
-<div class="card metric"><strong>加入建议后更受偏好</strong><b>3/6 <i>组</i></b><p>直调领先 1 组，另 2 组接近，含一组共同失败。</p></div>
+<div class="card metric"><strong>成图圈外完全一致</strong><b>10/10</b><p>逐像素对比标准化原图，保留原尺寸。</p></div>
+<div class="card metric"><strong>指令增强平均增加</strong><b>0.75 <i>秒</i></b><p>含网络与合成时间。整理指令本身平均 1.40 秒。</p></div>
+<div class="card metric"><strong>直调千问平均耗时</strong><b>14.50 <i>秒</i></b><p>加入文字建议后，平均耗时为 15.25 秒。</p></div>
 </div>
 <div class="two"><div class="card"><h3>哪一步保护了背景？</h3>
 <p class="desc">看帐篷案例。千问直调返回的图块边缘变成了紫色，局绘只把选区里面的内容写回原图。</p>
 <div class="mini"><button id="rawDemo"><img loading="lazy" src="images/grass-direct-patch.png" alt="未合成图块">模型返回 ↗</button><button id="finalDemo"><img loading="lazy" src="images/grass-direct.png" alt="恢复背景的成图">局绘合成 ↗</button></div>
-<p class="small">12 张模型图块恢复输入尺寸后，圈外约 51% 的像素至少一个 RGB 通道变化超过 8 级，含重采样影响。合成后圈外变化为零，圈内仍可能出现接缝。</p>
+<p class="small">10 张模型图块恢复输入尺寸后，圈外约 37.7% 的像素至少一个 RGB 通道变化超过 8 级，含重采样影响。合成后圈外变化为零，圈内仍可能出现接缝。</p>
 </div>
 <div class="card"><h3>边缘过渡能减轻色差吗？</h3>
 <p class="desc">另一组实验固定模型输出，对比直接贴回与只在选区内部过渡。数值越低，边缘颜色越接近原图。</p>
 <div class="tabs" id="band"><button>内沿 12 像素</button><button>内沿 40 像素</button></div><div id="bars"></div>
-<p class="small">6 个矩形场景的平均 RGB 绝对偏差，范围 0–255。该指标仅反映边缘保留程度。</p>
-<hr><h3>失败复盘 · 多出一瓶香水</h3><p class="desc">原瓶位于模型看到的图块之外，指令却要求保留它。两条路线都在选区内新增了瓶子。全图参考能否解决，仍需验证。</p><button id="problem" class="link">回看香水案例 ↗</button></div></div>
+<p class="small">独立边缘实验中 6 个矩形场景的平均 RGB 绝对偏差，范围 0–255。该指标仅反映边缘保留程度。</p>
+<hr><h3>衣领的轮廓接得上吗？</h3><p class="desc">对照猫头下方的衣领。两张成图都保留了外套，但直接调用千问时，衣领在选区边缘出现了断口。选区外保持原图，仍需检查接缝。</p><button id="inspect" class="link">对照人像细节 ↗</button></div></div>
 <p class="limits">模型为 Qwen-Image 2.1 Pro 和 DeepSeek Flash。每组每条路线只生成一次，由单个 AI 评审隐藏路线后判读。偏好仅描述这批样例，不能推断总体胜率。</p></section>
 
 <footer class="between"><a href="../">← 项目主页</a><span>局绘 · Region Editor　/　2026.12 实测回放</span><a href="../cutroom/">体验镜间 →</a><a href="#top">回到顶部 ↑</a></footer>
 </main>
-<script src="record.js"></script><script src="app.js"></script>
+<script src="record.js?v=2"></script><script src="app.js?v=2"></script>
 </body></html>
