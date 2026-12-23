@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="回看镜间的选片证据，拖动分界线对比局绘的局部改图效果。两个 AI 项目的案例、实现与评测。">
+<title>镜间与局绘 · AI 应用作品集</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#15242c;background:#f6f8fa;font:15px/1.65 'Microsoft YaHei UI','PingFang SC',system-ui,sans-serif}
+main,header,footer{width:min(1130px,91%);margin:auto}
+header,footer,.title{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{border-bottom:1px solid #d9e2e6;padding:23px 0;font-weight:650}
+header span{display:flex;align-items:center;gap:10px;letter-spacing:.5px}
+header i{width:27px;height:27px;border-radius:8px;background:linear-gradient(135deg,#087767 46%,transparent 46% 54%,#176ada 54%)}
+a{color:inherit;text-decoration:none}
+header a:hover,footer a:hover{text-decoration:underline}
+h1{font-size:clamp(29px,3.9vw,47px);letter-spacing:-1px;line-height:1.28;margin:clamp(28px,5vw,56px) 0 12px}
+p{margin:0;color:#516571}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin:32px auto}
+.project{--tone:#087767;background:white;border:1px solid #dce4e7;border-radius:20px;overflow:hidden;box-shadow:0 5px 22px #122b3908;transition:box-shadow .2s,border-color .2s}
+.project:last-child{--tone:#1263cf}
+.project:hover,.project:focus-visible{border-color:var(--tone);box-shadow:0 9px 28px #14243412}
+.media{position:relative;aspect-ratio:16/9;overflow:hidden;background:#dfebef}
+.media img{width:100%;height:100%;object-fit:cover;display:block}
+.media:not(.split) img{object-position:top}.media .top{position:absolute;inset:0;clip-path:inset(0 50% 0 0)}
+.media span{position:absolute;top:16px;left:16px;border-radius:7px;color:white;background:#0b192cd9;font:600 12px/1.5 system-ui;padding:5px 10px}
+.media .handle{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:grid;place-items:center;background:#ffffffed;color:var(--tone);height:46px;width:46px;border-radius:50%;box-shadow:0 2px 13px #0003}
+.split:after{content:'';position:absolute;left:calc(50% - 1px);height:100%;width:2px;top:0;background:white}
+.handle{z-index:1}
+.copy{padding:24px 26px}
+h2{font-size:26px;margin:0;line-height:1.4}
+em{display:inline-block;font:600 11px system-ui;letter-spacing:1.6px;color:var(--tone);vertical-align:middle;margin-left:9px}
+strong{color:var(--tone);font-size:14px}
+.copy p{margin:11px 0 22px}
+small{display:block;color:var(--tone);font:600 13px/1.6 Consolas,monospace}
+footer{margin:0 auto;padding:0 0 28px;font-size:13px;color:#5b6977}
+@media(max-width:830px){.grid{grid-template-columns:1fr}.copy{padding:18px}.grid{margin:22px 0;gap:19px}.copy p{margin:9px 0 15px}h2{font-size:22px}em{font-size:10px;letter-spacing:1px}header{padding:16px 0}footer{flex-wrap:wrap}}
+@media(max-width:490px){.media span{top:auto;bottom:9px;left:9px;font-size:11px}h1{font-size:clamp(24px,7vw,29px)}}
+@media(max-width:390px){em{display:none}}
+</style>
+</head>
+<body>
+<header><span><i></i>AI 应用作品集</span><a href="https://github.com/a2014962989-hash/portfolio">GitHub 项目介绍 ↗</a></header>
+<main>
+<h1>用自然语言选片与改图</h1>
+<p>镜间帮你定位视频里的原话和画面，局绘让你指定图片里可以修改的区域。</p>
+<div class="grid">
+<a class="project" href="cutroom/">
+<div class="media"><img src="cutroom/stills/safari0.jpg" alt="镜间从草原视频中找出的长颈鹿画面"><span>5 条样片 · 15 条成片</span><div class="handle"><svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z" fill="currentColor"/></svg></div></div>
+<div class="copy"><div class="title"><h2>镜间<em>CUTROOM</em></h2><strong>体验选片 →</strong></div>
+<p>从视频里找到一句原话或一个画面。切换检索词，跳回原片核对时间，再看 Agent 找不到答案时怎么停下来。</p>
+<small>Go · Eino · MCP · Chinese-CLIP · FFmpeg</small></div></a>
+<a class="project" href="region-editor/">
+<div class="media split"><img src="region-editor/images/cat-planned.png" alt="局绘把头像替换为戴眼镜的橘猫"><img class="top" src="region-editor/images/cat-before.webp" alt="合成人像原图"><span>6 组案例 · 12 张成图</span><div class="handle"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 7-5 5 5 5m6-10 5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></div></div>
+<div class="copy"><div class="title"><h2>局绘<em>REGION EDITOR</em></h2><strong>体验改图 →</strong></div>
+<p>替换头像，保留眼镜和衣领。拖动分界线对比改图前后，查看模型返回的图块和程序最终写入的范围。</p>
+<small>Python · FastAPI · OpenCV · Qwen-Image</small></div></a>
+</div>
+</main>
+<footer><span>本站回放已完成的实验，无需登录。页面不上传素材或调用模型。</span><a href="cutroom/#creditsLink">视频来源与许可 ↗</a></footer>
+</body></html>

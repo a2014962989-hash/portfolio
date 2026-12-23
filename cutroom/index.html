@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>镜间 · 智能视频选片｜项目实测</title><link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css"></head>
+<body class="cut" id="top">
+<svg style="display:none" aria-hidden="true"><symbol id="forward" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol><symbol id="down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol><symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol></svg>
+<header><div class="wrap nav">
+<a class="brand" href="#top"><i><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M11 5H5v18h6M17 5h6v18h-6"/><path d="m11 10 7 4-7 4z" fill="white"/></svg></i>镜间<em>CUTROOM</em></a>
+<nav><a href="#demo">案例演示</a><a href="#build">技术实现</a><a href="#results">实测数据</a></nav>
+<a class="btn" href="#source"><svg viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg>核心代码</a>
+</div></header>
+<main class="wrap">
+<section id="demo"><div class="intro"><div><h1>一句话，<span>找到想剪的片段</span></h1><p>切换检索词，对照原片和成片。5 条实拍样片，15 条剪辑结果。</p></div>
+<div class="row"><span class="tag">Go</span><span class="tag">Eino / MCP</span><span class="tag">Chinese-CLIP</span><span class="tag">FFmpeg</span></div></div>
+<div class="gallery" id="gallery" style="--count:5"></div>
+<div class="board">
+<div class="desk">
+<div class="player" id="player">
+<video id="movie" playsinline preload="metadata" aria-label="视频播放器"></video>
+<div class="overlay between"><span id="badge"></span><div id="versions" class="tabs"><button>原片</button><button>成片</button></div></div>
+<button class="play" id="play" aria-label="播放视频"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z" fill="currentColor"/></svg></button>
+<div class="controls row"><button id="toggle" aria-label="播放或暂停"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z" fill="currentColor"/></svg></button>
+<time id="elapsed"></time><input id="seek" aria-label="播放进度" type="range" min="0" max="1000" value="0"><time id="total"></time>
+<button id="audio" aria-label="切换静音"><svg viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3zM17 8q4 4 0 8m3-11q6 7 0 14"/></svg></button>
+<button id="full" aria-label="全屏"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button></div>
+<p id="problem" hidden>当前浏览器无法播放此视频。请用下方下载按钮检查成片。</p>
+</div>
+<div class="timeline"><div class="between"><b>原片时间轴</b><span id="timecode"></span></div>
+<button id="strip" aria-label="点击在原片上跳转"><span id="region"></span><i id="cursor"></i></button>
+<div class="between ticks"><span>00:00</span><span id="mark">选中范围</span><time id="end"></time></div></div>
+</div>
+<aside class="panel"><div><div class="between"><div class="label" id="kind"></div><span class="pill">实测回放</span></div>
+<h3 id="title"></h3></div>
+<div><p class="small">选择一条检索指令</p><div id="queries"></div></div>
+<div class="evidence"><div class="between"><strong id="match"></strong><time id="length"></time></div><p id="quote"></p><button class="link" id="jump">在原片中定位 <svg viewBox="0 0 24 24"><use href="#arrow"/></svg></button></div>
+<div class="row actions"><button class="btn" id="playClip"><svg viewBox="0 0 24 24"><path d="M7 5v14l12-7z" fill="currentColor"/></svg>播放成片</button><a id="save" class="btn" download><svg viewBox="0 0 24 24"><use href="#down"/></svg>下载</a></div></aside>
+</div></section>
+<section id="build"><div class="subhead"><div><div class="label">技术实现</div><h2>从一句需求到一条可复核的成片</h2></div><p>有字幕时可以核对原话，无字幕时用 Chinese-CLIP 查画面。下面拆开看字幕检索、Agent 的停止条件和局部改剪。</p></div>
+<ol class="flow" aria-label="工作台处理流程">
+<li><b>Vue · 导入素材</b><small>上传视频，可附带字幕</small></li>
+<li><b>检索 · 定位时间</b><small>Whisper 转写或 CLIP 查画面</small></li>
+<li><b>Go · 确认片段</b><small>可选 Eino + MCP 核对上下文</small></li>
+<li><b>FFmpeg · 渲染</b><small>可用 River 排队导出</small></li>
+</ol>
+<div id="source" class="build"><div class="steps" id="steps"></div>
+<div class="code"><div class="codeTitle"><span id="path"></span><button id="copy">复制代码</button></div><pre id="snippet"></pre><p id="note"></p></div></div>
+<div class="card trace"><div class="between"><h3>Agent 实际调用了哪些工具？</h3><span class="pill">DeepSeek Flash · 40 项执行记录</span></div>
+<div class="traceRow"><div><label for="task">选择一项独立的字幕评测任务</label><select id="task"></select><p id="request"></p></div><div><div id="tools"></div><div id="picked"></div></div></div>
+<small>工具顺序与返回片段均来自实测日志。评测任务使用开发集，与上方实拍片段分开。</small></div></section>
+<section id="results"><div class="subhead"><div><div class="label">实测数据</div><h2>有证据才选，找不到就停</h2></div><p>用相同的 40 条选片任务复测。17 条单段定位和 17 条双段组合均答对，改动主要影响 6 条没有答案的任务。</p></div>
+<div class="metrics">
+<div class="card metric"><strong>选片任务通过</strong><b><i>38 → </i>40/40</b><p>按片段编号、顺序或正确拒选判定。</p></div>
+<div class="card metric"><strong>无答案时正确停止</strong><b><i>4 → </i>6/6</b><p>强制中断或误提交草稿均判失败。</p></div>
+<div class="card metric"><strong>无答案时检索次数</strong><b><i>40 → </i>12</b><p>合计减少 70%，含命中缓存的调用。</p></div>
+</div>
+<div class="two"><div class="card"><h3>目标片段能否排进前三？</h3><div class="tabs" id="ranking"><button>全部查询</button><button>原词</button><button>改写</button></div><div id="hits"></div>
+<p class="small">36 条模拟中文测试字幕，各配两种问法。工作台采用原关键词与向量融合。BM25 两行来自独立实验，最后一行是追加对照。</p></div>
+<div class="card"><h3>找不到奖金时，调用了几次模型？</h3><blockquote>只取主办方宣布马拉松前三名各自奖金金额的原话。</blockquote>
+<div id="stop"></div><p class="small">第 20 题只找到相关话题，没找到奖金。复测共 3 次模型请求，包含两次检索和一次结束判断，未提交草稿。</p>
+<button id="seeTask" class="link">查看第 20 题的工具轨迹 ↗</button></div></div>
+<p class="limits">以上结果来自固定开发集。提示词和检索控制同时调整，无法单独归因，也不代表任意视频的准确率。</p></section>
+<details class="card" id="creditsLink"><summary>素材署名与开源许可</summary><p>样片取自 Wikimedia Commons，剪辑转码为 854 × 480。访谈和教程保留原声并整理部分字幕，教程裁掉底部硬字幕，其余片段静音。草原合集、剪辑片段与静帧沿用 CC BY-SA 2.0。成片下载请保留对应署名和许可信息。</p><div id="credits"></div></details>
+<footer class="between"><a href="../">← 项目主页</a><span>镜间 · Cutroom　/　2026.12 实测回放</span><a href="../region-editor/">体验局绘 →</a><a href="#top">回到顶部 ↑</a></footer>
+</main>
+<script src="record.js"></script><script src="app.js"></script>
+</body></html>
