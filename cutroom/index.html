@@ -11,7 +11,7 @@
 <a class="btn" href="#source"><svg viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg>核心代码</a>
 </div></header>
 <main class="wrap">
-<section id="demo"><div class="intro"><div><h1>一句话，<span>找到想剪的片段</span></h1><p>在同一段原片里换个问题，看看选中了哪里。5 条样片，15 条剪辑结果。</p></div>
+<section id="demo"><div class="intro"><div><h1>一句话，<span>找到想剪的片段</span></h1><p>先看原片，再点选一条需求，播放对应的成片。</p></div>
 <div class="row"><span class="tag">Go</span><span class="tag">Eino / MCP</span><span class="tag">Chinese-CLIP</span><span class="tag">FFmpeg</span></div></div>
 <div class="gallery" id="gallery" style="--count:5"></div>
 <div class="board">
@@ -24,7 +24,7 @@
 <time id="elapsed"></time><input id="seek" aria-label="播放进度" type="range" min="0" max="1000" value="0"><time id="total"></time>
 <button id="cc" hidden aria-label="切换访谈要点字幕" aria-pressed="true">字幕</button><button id="audio" aria-label="切换静音"><svg viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3zM17 8q4 4 0 8m3-11q6 7 0 14"/></svg></button>
 <button id="full" aria-label="全屏"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button></div>
-<p id="problem" hidden>当前浏览器无法播放此视频。请用下方下载按钮检查成片。</p>
+<p id="problem" hidden>暂时无法播放，请重新点击播放或刷新页面。</p>
 </div>
 <div class="timeline"><div class="between"><b>原片时间轴 · 点击回看</b><span id="timecode"></span></div>
 <button id="strip" aria-label="点击在原片上跳转"><span id="region"></span><i id="cursor"></i></button>
@@ -32,9 +32,9 @@
 </div>
 <aside class="panel"><div><div class="between"><div class="label" id="kind"></div><span class="pill">实测回放</span></div>
 <h3 id="title"></h3></div>
-<div><p class="small">选择想看的内容</p><div id="queries"></div></div>
+<div><p class="small">点击下方需求，播放对应成片</p><div id="queries"></div></div>
 <div class="evidence"><div class="between"><strong id="match"></strong><time id="length"></time></div><p id="quote"></p><button class="link" id="jump">在原片中定位 <svg viewBox="0 0 24 24"><use href="#arrow"/></svg></button></div>
-<div class="row actions"><button class="btn" id="playClip"><svg viewBox="0 0 24 24"><path d="M7 5v14l12-7z" fill="currentColor"/></svg>播放成片</button><a id="save" class="btn" download><svg viewBox="0 0 24 24"><use href="#down"/></svg>下载</a></div></aside>
+<div class="row actions"><button class="btn" id="playClip"><svg viewBox="0 0 24 24"><path d="M7 5v14l12-7z" fill="currentColor"/></svg><span id="playLabel">播放成片</span></button><a id="save" class="btn" download><svg viewBox="0 0 24 24"><use href="#down"/></svg>下载</a></div></aside>
 </div></section>
 <section id="build"><div class="subhead"><div><div class="label">技术实现</div><h2>从一句需求到一条可复核的成片</h2></div><p>访谈和教程按人工校订的问答或步骤检索，整段保留。鸟巢与街景按约半秒一帧用 Chinese-CLIP 查找画面，再保留前后动作。</p></div>
 <ol class="flow" aria-label="工作台处理流程">
@@ -63,5 +63,5 @@
 <details class="card" id="creditsLink"><summary>素材署名与开源许可</summary><p>样片取自 Wikimedia Commons，剪辑转码为 854 × 480。访谈连续节选前 3 分 43 秒，三个问答附校订要点字幕。教程保留原片字幕，两者均保留原声。其他样片静音。鸟巢录像由 Lubo Ondrasko 拍摄，按 CC BY 3.0 署名使用。成片下载请保留对应署名和许可信息。</p><div id="credits"></div></details>
 <footer class="between"><a href="../">← 项目主页</a><span>镜间 · Cutroom　/　2026.12 实测回放</span><a href="../region-editor/">体验局绘 →</a><a href="#top">回到顶部 ↑</a></footer>
 </main>
-<script src="record.js?v=2"></script><script src="app.js?v=2"></script>
+<script src="record.js?v=2"></script><script src="app.js?v=3"></script>
 </body></html>

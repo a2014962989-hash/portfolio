@@ -35,7 +35,14 @@ function highlight(){
 window.addEventListener('scroll',highlight,{passive:true});
 window.addEventListener('load',highlight);
 const items=archive.examples, movie=$('movie');
-let item,hit,index=0,original=false;
+let item,hit,index,original=true;
+const introductions={
+  safari:'同一处鸟巢，亲鸟衔着食物落下，喂过雏鸟后又抬头张望。试着找出其中一个动作。',
+  interview:'这段访谈从企业管理谈到制造成本和海外投资。选择一个问题，听记者提问和曹德旺的完整回答。',
+  recipe:'从切豆腐、备牛肉到勾芡出锅，先看整道菜的做法，再选择想单独回看的步骤。',
+  tokyo:'镜头始终对着涩谷路口。留意车流、人群和广告屏在同一画面里的变化。',
+  kitchen:'从量水煮饭到下锅翻炒，先看完整过程，再选出想回看的动作。'
+};
 function stamp(s,ms=false){
   const t=Math.round(s*1000);
   return [Math.floor(t/60000),Math.floor(t/1000)%60].map(n=>String(n).padStart(2,'0')).join(':')+(ms?'.'+String(t%1000).padStart(3,'0'):'')
@@ -66,15 +73,20 @@ function video(full,at=0,go=false){
   choose('versions',full?0:1);$('problem').hidden=true;
   $('badge').textContent=(full?'原片':'成片')+' · '+(item.lines?'现场原声':'无声画面');
   $('audio').hidden=!item.lines;$('cc').hidden=!item.captions;
-  movie.poster='stills/'+item.key+(full?0:index)+'.jpg?v=2';
-  if(full)movie.removeAttribute('poster');
+  movie.setAttribute('aria-label',item.title+' · '+(full?'原片':'成片'));
+  movie.poster=full?'stills/source-'+item.key+'.jpg':'stills/'+item.key+index+'.jpg?v=2';
   const next=full?'clips/source-'+item.key+'.mp4?v=2':$('save').getAttribute('href');
-  if(movie.getAttribute('src')!==next || movie.error)movie.src=next;
-  movie.preload=full?'auto':'metadata';
-  movie.currentTime=at;sync();if(go)play()
+  movie.preload=go?'auto':'metadata';
+  const changed=movie.getAttribute('src')!==next || movie.error;
+  if(changed)movie.src=next;
+  if(at || !changed)movie.currentTime=at;
+  sync();if(go)play()
 }
-function query(i){
+function query(i,go=true){
   index=i;hit=item.results[i];choose('queries',i);
+  $('region').hidden=$('jump').hidden=$('save').hidden=false;
+  $('playLabel').textContent='播放成片';
+  $('mark').textContent='成片在原片中的位置';
   $('region').style.left=100*start()/item.duration+'%';
   $('region').style.width=100*(end()-start())/item.duration+'%';
   $('timecode').textContent=stamp(start(),true)+' – '+stamp(end(),true);
@@ -83,7 +95,7 @@ function query(i){
   $('jump').textContent=hit.frame?'定位到命中画面 →':'在原片中从头听这段 →';
   $('length').textContent=(end()-start()).toFixed(2)+' s';
   $('save').href='clips/'+item.key+i+'.mp4?v=2';$('save').download=item.title+'-'+hit.q+'.mp4';
-  video(false)
+  video(false,0,go)
 }
 function change(i){
   item=items[i];$('title').textContent=item.title;
@@ -91,7 +103,17 @@ function change(i){
   $('strip').style.backgroundImage='url(stills/'+item.key+'-film.jpg?v=2)';
   $('end').textContent=stamp(item.duration,true);
   $('queries').innerHTML=item.queries.map((s,n)=>`<button class="question"><span>0${n+1}</span>${s}<svg><use href="#forward"/></svg></button>`).join('');
-  all('.question').forEach((b,j)=>b.onclick=()=>query(j));query(0)
+  all('.question').forEach((b,j)=>b.onclick=()=>query(j));
+  index=-1;hit=null;choose('queries',-1);
+  $('region').hidden=$('jump').hidden=$('save').hidden=true;
+  $('save').removeAttribute('href');
+  $('mark').textContent='原片全长';
+  $('timecode').textContent='00:00 – '+stamp(item.duration);
+  $('match').textContent='原片简介';
+  $('length').textContent=stamp(item.duration);
+  $('quote').textContent=introductions[item.key];
+  $('playLabel').textContent='播放第一条成片';
+  video(true)
 }
 movie.onerror=()=>{$('problem').hidden=false};
 ['play','pause','loadedmetadata','timeupdate','ended','seeked'].forEach(n=>movie.addEventListener(n,sync));
@@ -99,11 +121,14 @@ movie.onclick=$('play').onclick=$('toggle').onclick=()=>movie.paused?play():movi
 $('seek').oninput=e=>{movie.currentTime=duration()*e.target.value/1000};
 $('audio').onclick=()=>{movie.muted=!movie.muted;$('audio').style.opacity=movie.muted?.45:1;$('audio').ariaLabel=movie.muted?'取消静音':'静音'};
 $('full').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else if($('player').requestFullscreen)$('player').requestFullscreen();else if(movie.webkitEnterFullscreen)movie.webkitEnterFullscreen()};
-all('#versions button').forEach((b,i)=>b.onclick=()=>{if(i===Number(original))video(!i,0,!movie.paused)});
-$('playClip').onclick=()=>{if(original)video(false,0,true);else{movie.currentTime=0;play()}};
+all('#versions button').forEach((b,i)=>b.onclick=()=>{
+  if(i===0 && !original)video(true,0,!movie.paused);
+  if(i===1 && original)query(hit?index:0);
+});
+$('playClip').onclick=()=>query(hit?index:0);
 $('jump').onclick=()=>video(true,hit.frame?hit.frame/1000:start(),true);
 $('strip').onclick=e=>{
- const box=$('strip').getBoundingClientRect(),t=e.detail?Math.max(0,Math.min(1,(e.clientX-box.left)/box.width))*item.duration:start();
+ const box=$('strip').getBoundingClientRect(),t=e.detail?Math.max(0,Math.min(1,(e.clientX-box.left)/box.width))*item.duration:(hit?start():0);
  video(true,t,true)
 };
 gallery(items.map(it=>['stills/'+it.key+'0.jpg?v=2',it.kind,stamp(it.duration)+' · '+(it.lines?'原声':'画面')]),change);
